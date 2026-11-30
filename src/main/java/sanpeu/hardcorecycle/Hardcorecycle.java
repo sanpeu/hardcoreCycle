@@ -1,9 +1,11 @@
 package sanpeu.hardcorecycle;
 
 import net.fabricmc.api.ModInitializer;
-
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,6 +22,20 @@ public class Hardcorecycle implements ModInitializer {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, damageSource, damageAmount) -> {
+			if (entity instanceof ServerPlayer player) {
+				player.setHealth(player.getMaxHealth());
+				player.setGameMode(GameType.SPECTATOR);
+				player.level().getServer().getPlayerList().broadcastSystemMessage(
+						Component.literal("[HARDCORE] " + player.getName().getString() + " 님이 사망했습니다!"),
+						false
+				);
+
+				return false;
+			}
+
+			return true;
+		});
 
 		LOGGER.info("Hello Fabric world!");
 	}

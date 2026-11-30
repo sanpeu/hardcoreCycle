@@ -4,7 +4,7 @@ gradle loom이 뭔지 > 마인크래프트 Fabric 모드 전용 플러그인
 마인크래프트 게임 파일 자동 세팅, 테스트 실행 환경 생성, Mixin 처리
 
 @Mixin(대상클래스.class) — 어느 바닐라 클래스를 개조할지 지정
-@Inject(method = "...", at = @At("HEAD")) 특정 함수 안에 내 코드를 끼워 넣기
+@Inject(method = "...", at = @At("HEAD")) 특정 함수 안에 내 코드를 끼워 넣기, 데코레이션
 @Accessor("필드명") 원래 private이라 못 보는 변수를 꺼내오는 통로 열기
 
 출처
