@@ -2,6 +2,7 @@ package sanpeu.hardcorecycle;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +12,11 @@ import org.slf4j.LoggerFactory;
 
 public class Hardcorecycle implements ModInitializer {
 	public static final String MOD_ID = "hardcorecycle";
+
+	// 현단계로 Count다운할 때 사용할 정의?
+	public enum Phase { INITIALIZING, LOBBY_GENERATING, ACTIVE, DEATH_COUNTDOWN };
+	private Phase phase = Phase.ACTIVE;
+	private int countdownTicks = 0;
 
 	// This logger is used to write text to the console and the log file.
 	// It is considered best practice to use your mod id as the logger's name.
@@ -24,6 +30,14 @@ public class Hardcorecycle implements ModInitializer {
 		// Proceed with mild caution.
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, damageSource, damageAmount) -> {
 			if (entity instanceof ServerPlayer player) {
+				if (phase != Phase.ACTIVE) {
+					player.setHealth(player.getMaxHealth());
+					return false;
+				}
+
+				phase = Phase.DEATH_COUNTDOWN;
+				countdownTicks = 80;
+
 				player.setHealth(player.getMaxHealth());
 				player.setGameMode(GameType.SPECTATOR);
 				player.level().getServer().getPlayerList().broadcastSystemMessage(
@@ -35,6 +49,20 @@ public class Hardcorecycle implements ModInitializer {
 			}
 
 			return true;
+		});
+
+		ServerTickEvents.END_SERVER_TICK.register((server) -> {
+			if (phase == Phase.DEATH_COUNTDOWN) {
+				countdownTicks--;
+
+				if (countdownTicks <= 0) {
+					phase = Phase.LOBBY_GENERATING;
+					server.getPlayerList().broadcastSystemMessage(
+							Component.literal("§b[HARDCORE] 4초 경과! 로비로 이동합니다!"),
+							false
+					);
+				}
+			}
 		});
 
 		LOGGER.info("Hello Fabric world!");
