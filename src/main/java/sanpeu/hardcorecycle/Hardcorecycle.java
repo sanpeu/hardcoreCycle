@@ -14,7 +14,8 @@ public class Hardcorecycle implements ModInitializer {
 	public static final String MOD_ID = "hardcorecycle";
 
 	// 현단계로 Count다운할 때 사용할 정의?
-	public enum Phase { INITIALIZING, LOBBY_GENERATING, ACTIVE, DEATH_COUNTDOWN };
+	public enum Phase { INITIALIZING, LOBBY_GENERATING, ACTIVE, DEATH_COUNTDOWN }
+	private static final int DEATH_COUNTDOWN_TICKS = 80;
 	private Phase phase = Phase.ACTIVE;
 	private int countdownTicks = 0;
 
@@ -28,6 +29,8 @@ public class Hardcorecycle implements ModInitializer {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
+
+		// 사망 이벤트
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, damageSource, damageAmount) -> {
 			if (entity instanceof ServerPlayer player) {
 				if (phase != Phase.ACTIVE) {
@@ -38,12 +41,17 @@ public class Hardcorecycle implements ModInitializer {
 				phase = Phase.DEATH_COUNTDOWN;
 				countdownTicks = 80;
 
-				player.setHealth(player.getMaxHealth());
-				player.setGameMode(GameType.SPECTATOR);
 				player.level().getServer().getPlayerList().broadcastSystemMessage(
 						Component.literal("[HARDCORE] " + player.getName().getString() + " 님이 사망했습니다!"),
 						false
 				);
+
+				for (ServerPlayer p: player.level().getServer().getPlayerList().getPlayers()) {
+					p.setHealth(player.getMaxHealth());
+					p.setGameMode(GameType.SPECTATOR);
+				}
+
+
 
 				return false;
 			}
@@ -51,6 +59,7 @@ public class Hardcorecycle implements ModInitializer {
 			return true;
 		});
 
+		// 서버틱 이벤트
 		ServerTickEvents.END_SERVER_TICK.register((server) -> {
 			if (phase == Phase.DEATH_COUNTDOWN) {
 				countdownTicks--;
