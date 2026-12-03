@@ -29,3 +29,6 @@ Function<T, R> T입력 R출력 변환
 Predicate<T> 조건에따라 true/false 반환
 >> 이런 것들은 주로  // 파라미터로 쓰임 // 그니까 내가 실행하고 싶은 함수를 넘겨줄 때 주로 유용한듯?
 모두 필요한 기능은 다르니까
+
+---
+git restore --staged .
