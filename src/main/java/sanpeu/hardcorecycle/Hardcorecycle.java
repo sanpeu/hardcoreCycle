@@ -31,7 +31,6 @@ public class Hardcorecycle implements ModInitializer {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
-		// onInitialize() 안에 추가하세요!
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			// -> 서버/월드가 켜진 직후에 Fabric이 server 객체를 넘겨줌!

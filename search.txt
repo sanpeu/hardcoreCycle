@@ -32,3 +32,11 @@ Predicate<T> 조건에따라 true/false 반환
 
 ---
 git restore --staged .
+
+---
+모드된 변수 / 모드이름$getName / 이게 관례
+
+---
+만약 생성자 super()에서 get변수로 변수를 요청하면 생성자에서는 get으로 전달할 변수가 new로 아직 생성중이기 때문에
+줄 수 없어. 그래서 static으로 변수를 하나 더 파서 거기에 미리 저장했다 넘기는 식으로 해야함. 근데 java25에서는 super()가 첫줄에 안와도 됨
+return this.exsistName ? this.oriName : this.staticName; 뭐 이런식으로
