@@ -12,7 +12,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import sanpeu.hardcorecycle.mixin.MinecraftServerAccessor;
 
-import javax.imageio.IIOException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
